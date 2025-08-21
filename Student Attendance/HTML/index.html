@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>Student Attendance System</h1>
+                    <p>Welcome back! Please sign in to your account</p>
+                </div>
+                
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label class="form-label">User Type</label>
+                        <select id="userType" class="form-control" required>
+                            <option value="">Select User Type</option>
+                            <option value="admin">Administrator</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="student">Student</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="username" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="password" class="form-control" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn--primary btn--full-width">Sign In</button>
+                </form>
+                
+                <div class="demo-credentials">
+                    <h4>Demo Credentials:</h4>
+                    <div class="credentials-grid">
+                        <div class="credential-item">
+                            <strong>Admin:</strong> admin / admin123
+                        </div>
+                        <div class="credential-item">
+                            <strong>Teacher:</strong> teacher1 / teacher123
+                        </div>
+                        <div class="credential-item">
+                            <strong>Student:</strong> student1 / student123
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h2 id="headerTitle">Dashboard</h2>
+                <div class="header-actions">
+                    <span id="userInfo" class="user-info"></span>
+                    <button id="logoutBtn" class="btn btn--outline btn--sm">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>AMS</h3>
+            </div>
+            <nav class="sidebar-nav" id="sidebarNav">
+                <!-- Navigation items will be populated by JavaScript -->
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Admin Dashboard -->
+            <div id="adminDashboard" class="dashboard-view">
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="totalStudents">0</h3>
+                            <p>Total Students</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👨‍🏫</div>
+                        <div class="stat-info">
+                            <h3 id="totalTeachers">0</h3>
+                            <p>Total Teachers</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏫</div>
+                        <div class="stat-info">
+                            <h3 id="totalClasses">0</h3>
+                            <p>Total Classes</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3 id="todayAttendance">0%</h3>
+                            <p>Today's Attendance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-charts">
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Management -->
+            <div id="studentsView" class="management-view hidden">
+                <div class="view-header">
+                    <h3>Students Management</h3>
+                    <button id="addStudentBtn" class="btn btn--primary">Add Student</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Section</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Teachers Management -->
+            <div id="teachersView" class="management-view hidden">
+                <div class="view-header">
+                    <h3>Teachers Management</h3>
+                    <button id="addTeacherBtn" class="btn btn--primary">Add Teacher</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Subject</th>
+                                <th>Classes</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Attendance View -->
+            <div id="attendanceView" class="management-view hidden">
+                <div class="view-header">
+                    <h3>Attendance Records</h3>
+                    <div class="filters">
+                        <select id="classFilter" class="form-control">
+                            <option value="">All Classes</option>
+                        </select>
+                        <input type="date" id="dateFilter" class="form-control">
+                        <button id="filterBtn" class="btn btn--secondary">Filter</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Class</th>
+                                <th>Subject</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Teacher Dashboard -->
+            <div id="teacherDashboard" class="dashboard-view hidden">
+                <div class="teacher-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="teacherStudents">0</h3>
+                            <p>My Students</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <h3 id="teacherClasses">0</h3>
+                            <p>My Classes</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3 id="teacherAttendance">0%</h3>
+                            <p>Average Attendance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="teacher-classes">
+                    <h4>My Classes Today</h4>
+                    <div id="teacherClassesList" class="classes-list">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Take Attendance -->
+            <div id="takeAttendanceView" class="management-view hidden">
+                <div class="view-header">
+                    <h3>Take Attendance</h3>
+                    <div class="attendance-controls">
+                        <select id="attendanceClass" class="form-control">
+                            <option value="">Select Class</option>
+                        </select>
+                        <input type="date" id="attendanceDate" class="form-control">
+                        <button id="loadStudentsBtn" class="btn btn--secondary">Load Students</button>
+                    </div>
+                </div>
+                <div id="attendanceStudentsList" class="attendance-list">
+                </div>
+                <button id="saveAttendanceBtn" class="btn btn--primary hidden" style="margin-top: 16px;">Save Attendance</button>
+            </div>
+
+            <!-- Student Dashboard -->
+            <div id="studentDashboard" class="dashboard-view hidden">
+                <div class="student-profile">
+                    <div class="profile-card">
+                        <h3 id="studentName">Student Name</h3>
+                        <p id="studentInfo">Class • Section • Roll No</p>
+                    </div>
+                </div>
+
+                <div class="student-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3 id="studentOverallAttendance">0%</h3>
+                            <p>Overall Attendance</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-info">
+                            <h3 id="studentPresentDays">0</h3>
+                            <p>Present Days</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-info">
+                            <h3 id="studentAbsentDays">0</h3>
+                            <p>Absent Days</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="student-subjects">
+                    <h4>Subject-wise Attendance</h4>
+                    <div id="subjectAttendanceList" class="subjects-list">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Student</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="addStudentForm" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Class</label>
+                    <input type="text" name="class" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Section</label>
+                    <input type="text" name="section" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" name="phone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Roll Number</label>
+                    <input type="text" name="rollNo" class="form-control" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn--outline modal-close">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
